@@ -3,40 +3,48 @@
 [![Verify release artifact](https://github.com/anubis-chain/geth/actions/workflows/verify-binary.yml/badge.svg)](https://github.com/anubis-chain/geth/actions/workflows/verify-binary.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](COPYING)
 
-Prebuilt Anubis Chain execution client for Linux x86-64.
+Anubis Chain's mainnet execution client for Linux x86-64. The Anubis Chain project team supplied **v1.1.0** for the Osaka and Mendel hard forks, scheduled together for **12 December 2026 at 01:00 UTC (09:00 Singapore / Hong Kong time)**. [Download v1.1.0](https://github.com/anubis-chain/geth/releases/tag/v1.1.0).
 
-`main` contains the updated binary supplied on 2026-11-20, with embedded source revision `10f78136bfec`. Artifact and version checks have passed; node synchronization and function validation remain pending.
+Check the full **Git Commit** as well as the version. Early testnet builds also reported `1.1.0`. The mainnet release identifies itself with commit `7ffb2039c8395a2e4c3e2d16a4f16e3b02204f28`.
 
-This artifact is an Anubis/BSC-derived client; it is not an unmodified Ethereum Geth binary.
+## Download and verify
 
-This is a **binary distribution repository**, not the client source tree. Verify the artifact before running it and review [SOURCE.md](SOURCE.md) for build provenance.
+On Linux x86-64, download the release into a fresh directory. These commands keep the running client in place while you check its replacement.
 
-## Downloads
+```sh
+staging_dir=$(mktemp -d ./geth-v1.1.0.XXXXXX) &&
+  cd "$staging_dir" &&
+  curl -fL -o geth https://github.com/anubis-chain/geth/releases/download/v1.1.0/geth &&
+  curl -fL -o SHA256SUMS https://github.com/anubis-chain/geth/releases/download/v1.1.0/SHA256SUMS &&
+  sha256sum --check SHA256SUMS &&
+  chmod +x geth &&
+  ./geth version
+```
 
-| Channel | Release | Source revision |
-| --- | --- | --- |
-| Current binary, same as `main` (pre-release) | [`geth-2026.11.20-rc.1`](https://github.com/anubis-chain/geth/releases/tag/geth-2026.11.20-rc.1) | `10f78136bfec` |
-| Previous stable binary | [`geth-1ee6f5ddd9d7`](https://github.com/anubis-chain/geth/releases/tag/geth-1ee6f5ddd9d7) | `1ee6f5ddd9d7` |
-
-Each release includes the Linux x86-64 `geth` binary, `SHA256SUMS`, `VERSION`, source-provenance notes, and embedded Go build metadata. Download `geth` and `SHA256SUMS` into the same directory and run `sha256sum --check SHA256SUMS` before use.
-
-Cloning this repository downloads the current binary. See the pre-release notes for confirmed dependency differences and validation status. The previous stable binary remains available from its release.
-
-## Release artifact
-
-| Item | Value |
+| Check | Expected value |
 | --- | --- |
-| File | `geth` |
-| Target | Linux `amd64` / x86-64 |
-| Format | Dynamically linked 64-bit ELF |
-| Go version | `go1.26.1` |
-| Embedded module version | `v1.0.2-0.20261117113209-10f78136bfec` |
-| Source revision | `10f78136bfec4a7992970734fac9470a7ccd3c74` |
-| Source commit time (embedded) | `2026-11-17T11:32:09Z` |
-| Build tree | Clean (`vcs.modified=false`) |
-| SHA-256 | `30b181ccbebed56af0047b0ae30b6e7ec53e0e4fb2f13fcd5e0d401f7f3370b4` |
+| SHA-256 of `geth` | `1bd99170db948cbaa5578397c5c3f09feaacdffc4fd1ef248f49787f12c4d801` |
+| Client version | `1.1.0` |
+| Git commit | `7ffb2039c8395a2e4c3e2d16a4f16e3b02204f28` |
 
-The artifact does not run natively on macOS or ARM64 Linux.
+If you use Git, clone this release and run the download helper. The executable comes from the release assets. The repository includes a pinned checksum.
+
+```sh
+git clone --depth 1 --branch v1.1.0 https://github.com/anubis-chain/geth.git geth-v1.1.0 &&
+  cd geth-v1.1.0 &&
+  ./download-geth.sh &&
+  sha256sum --check checksums/SHA256SUMS &&
+  ./geth version
+```
+
+## Upgrade an existing mainnet node
+
+1. Download and verify the new client as above. Identify the executable path, service account, startup arguments and data directory used by your current service.
+2. Stop the node cleanly and preserve a compatible backup. Replace the service's executable with the verified `geth` and ensure the service account can run it.
+3. Restart the service with its existing configuration, arguments and data directory. The project upgrade notice calls for reusing the existing chain data.
+4. Check your local RPC with `web3_clientVersion`. The result should begin with `Geth/v1.1.0-7ffb2039`. Confirm the chain ID and check that the node follows new mainnet blocks at the same heights and hashes as an independent mainnet node.
+
+This update applies to validators, RPC servers and other self-hosted mainnet nodes. Wallet users do not need to migrate assets or change network settings. Previous builds are available in the [release history](https://github.com/anubis-chain/geth/releases).
 
 ## Network
 
@@ -48,32 +56,9 @@ The artifact does not run natively on macOS or ARM64 Linux.
 
 The public RPC is useful for comparison and light queries. Run your own node for production workloads that require independent verification or sustained RPC capacity.
 
-## Download
+## Start a new mainnet full node
 
-```bash
-git clone --depth 1 https://github.com/anubis-chain/geth.git
-cd geth
-chmod +x geth
-```
-
-## Verify before running
-
-```bash
-sha256sum --check checksums/SHA256SUMS
-file geth
-```
-
-Expected checksum result:
-
-```text
-geth: OK
-```
-
-Do not run the binary if the checksum differs.
-
-## Start a mainnet full node
-
-For validation, use a separate data directory as below. Preserve a compatible backup before upgrading an existing node, and validate synchronization, RPC and DAI gas behavior before production use.
+For a new node, run the following example from the directory containing the verified executable. Choose a persistent data directory for the node.
 
 ```bash
 ./geth \
@@ -102,7 +87,15 @@ The `12 gwei` gas-price value was checked against the public RPC on 2026-09-17. 
 
 ## Confirm the network
 
-After startup, check the local node's chain ID:
+After startup, check which client the local RPC is serving.
+
+```sh
+curl -sS -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"web3_clientVersion","params":[],"id":1}' \
+  http://127.0.0.1:8545
+```
+
+Check the local node's chain ID.
 
 ```bash
 curl -sS \

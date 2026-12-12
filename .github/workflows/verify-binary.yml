@@ -15,34 +15,45 @@ jobs:
     name: Check binary and provenance
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
-      - name: Verify checksum
-        run: sha256sum --check checksums/SHA256SUMS
-
-      - name: Verify executable format
+      - name: Download and verify the release artifact
         run: |
+          ./download-geth.sh
+          sha256sum --check checksums/SHA256SUMS
+          test "$(sha256sum geth | cut -d ' ' -f 1)" = "$(sed -n 's/^sha256=//p' VERSION)"
           test -x geth
-          file geth | grep -q "ELF 64-bit LSB executable, x86-64"
+          file geth | grep -F 'ELF 64-bit LSB executable, x86-64'
 
-      - name: Inspect embedded Go metadata
+      - name: Check embedded build information
         run: |
-          go version -m geth | tee build-metadata.txt
-          expected_revision="$(sed -n 's/^source_revision=//p' VERSION)"
-          expected_module="$(sed -n 's/^module_version=//p' VERSION)"
-          expected_hash="$(sed -n 's/^sha256=//p' VERSION)"
-          test -n "$expected_revision"
-          test -n "$expected_module"
-          test -n "$expected_hash"
-          test "$expected_hash" = "$(sha256sum geth | cut -d ' ' -f 1)"
-          grep -Fq "vcs.revision=$expected_revision" build-metadata.txt
-          grep -Fq "$expected_module" build-metadata.txt
-          grep -Fq "vcs.modified=false" build-metadata.txt
-          grep -Fq "GOOS=linux" build-metadata.txt
-          grep -Fq "GOARCH=amd64" build-metadata.txt
+          go version -m geth > "$RUNNER_TEMP/geth-build.txt"
+          module=$(sed -n 's/^module=//p' VERSION)
+          module_version=$(sed -n 's/^module_version=//p' VERSION)
+          revision=$(sed -n 's/^source_revision=//p' VERSION)
+          modified=$(sed -n 's/^source_modified=//p' VERSION)
+          awk -v m="$module" -v v="$module_version" '$1 == "mod" && $2 == m && $3 == v {found=1} END {exit !found}' "$RUNNER_TEMP/geth-build.txt"
+          for setting in "vcs.revision=$revision" "vcs.modified=$modified" GOOS=linux GOARCH=amd64; do
+            grep -Fx "$(printf '\tbuild\t%s' "$setting")" "$RUNNER_TEMP/geth-build.txt"
+          done
 
-      - name: Version smoke test
-        run: timeout 30s ./geth version
+      - name: Check reported version and source commit
+        run: |
+          version=$(sed -n 's/^client_version=//p' VERSION)
+          revision=$(sed -n 's/^source_revision=//p' VERSION)
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" timeout 30s ./geth version | tee "$RUNNER_TEMP/geth-version.txt"
+          grep -Fx "Version: $version" "$RUNNER_TEMP/geth-version.txt"
+          grep -Fx "Git Commit: $revision" "$RUNNER_TEMP/geth-version.txt"
+
+      - name: Check the built-in mainnet upgrade schedule
+        run: |
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" timeout 30s ./geth dumpgenesis --mainnet > "$RUNNER_TEMP/geth-genesis.json"
+          jq '.config | {chainId, osakaTime, mendelTime}' "$RUNNER_TEMP/geth-genesis.json"
+          # Osaka and Mendel are scheduled for 2026-12-12 01:00 UTC.
+          jq -e '.config | .chainId == 6714 and .osakaTime == 1797037200 and .mendelTime == 1797037200' "$RUNNER_TEMP/geth-genesis.json"

@@ -1,9 +1,11 @@
 artifact=geth
+release_tag=v1.1.0
+client_version=1.1.0
 module=github.com/ethereum/go-ethereum
-module_version=v1.0.2-0.20261117113209-10f78136bfec
-source_revision=10f78136bfec4a7992970734fac9470a7ccd3c74
-source_time=2026-11-17T11:32:09Z
-source_modified=false
-go_version=go1.26.1
+module_version=v1.1.0+dirty
+source_revision=7ffb2039c8395a2e4c3e2d16a4f16e3b02204f28
+source_time=2026-12-10T10:00:29Z
+source_modified=true
+go_version=go1.25.14
 target=linux/amd64
-sha256=30b181ccbebed56af0047b0ae30b6e7ec53e0e4fb2f13fcd5e0d401f7f3370b4
+sha256=1bd99170db948cbaa5578397c5c3f09feaacdffc4fd1ef248f49787f12c4d801
