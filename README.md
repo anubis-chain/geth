@@ -3,19 +3,19 @@
 [![Verify release artifact](https://github.com/anubis-chain/geth/actions/workflows/verify-binary.yml/badge.svg)](https://github.com/anubis-chain/geth/actions/workflows/verify-binary.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](COPYING)
 
-Anubis Chain's mainnet execution client for Linux x86-64. The Anubis Chain project team supplied **v1.1.0** for the Osaka and Mendel hard forks, scheduled together for **12 December 2026 at 01:00 UTC (09:00 Singapore / Hong Kong time)**. [Download v1.1.0](https://github.com/anubis-chain/geth/releases/tag/v1.1.0).
+Anubis Chain's mainnet client for Linux x86-64. [Download v1.1.2](https://github.com/anubis-chain/geth/releases/tag/v1.1.2).
 
-Check the full **Git Commit** as well as the version. Early testnet builds also reported `1.1.0`. The mainnet release identifies itself with commit `7ffb2039c8395a2e4c3e2d16a4f16e3b02204f28`.
+**Mainnet operators must upgrade to v1.1.2 before the Prelude hard fork on 14 December 2026 at 22:00 UTC (15 December at 06:00 in Singapore and Hong Kong).** This includes validators, RPC providers and anyone running a full node. Nodes on older clients will stop following mainnet at activation until they upgrade and catch up.
 
 ## Download and verify
 
 On Linux x86-64, download the release into a fresh directory. These commands keep the running client in place while you check its replacement.
 
 ```sh
-staging_dir=$(mktemp -d ./geth-v1.1.0.XXXXXX) &&
+staging_dir=$(mktemp -d ./geth-v1.1.2.XXXXXX) &&
   cd "$staging_dir" &&
-  curl -fL -o geth https://github.com/anubis-chain/geth/releases/download/v1.1.0/geth &&
-  curl -fL -o SHA256SUMS https://github.com/anubis-chain/geth/releases/download/v1.1.0/SHA256SUMS &&
+  curl -fL -o geth https://github.com/anubis-chain/geth/releases/download/v1.1.2/geth &&
+  curl -fL -o SHA256SUMS https://github.com/anubis-chain/geth/releases/download/v1.1.2/SHA256SUMS &&
   sha256sum --check SHA256SUMS &&
   chmod +x geth &&
   ./geth version
@@ -23,15 +23,15 @@ staging_dir=$(mktemp -d ./geth-v1.1.0.XXXXXX) &&
 
 | Check | Expected value |
 | --- | --- |
-| SHA-256 of `geth` | `1bd99170db948cbaa5578397c5c3f09feaacdffc4fd1ef248f49787f12c4d801` |
-| Client version | `1.1.0` |
-| Git commit | `7ffb2039c8395a2e4c3e2d16a4f16e3b02204f28` |
+| SHA-256 of `geth` | `32c3035ea0eeb5a2cf3c0e17421098112c45aef586a007afb67652b45df190e0` |
+| Client version | `1.1.2` |
+| Git commit | `c7127f929537a5a2e02ab973a247fd46f430a1f9` |
 
 If you use Git, clone this release and run the download helper. The executable comes from the release assets. The repository includes a pinned checksum.
 
 ```sh
-git clone --depth 1 --branch v1.1.0 https://github.com/anubis-chain/geth.git geth-v1.1.0 &&
-  cd geth-v1.1.0 &&
+git clone --depth 1 --branch v1.1.2 https://github.com/anubis-chain/geth.git geth-v1.1.2 &&
+  cd geth-v1.1.2 &&
   ./download-geth.sh &&
   sha256sum --check checksums/SHA256SUMS &&
   ./geth version
@@ -41,10 +41,13 @@ git clone --depth 1 --branch v1.1.0 https://github.com/anubis-chain/geth.git get
 
 1. Download and verify the new client as above. Identify the executable path, service account, startup arguments and data directory used by your current service.
 2. Stop the node cleanly and preserve a compatible backup. Replace the service's executable with the verified `geth` and ensure the service account can run it.
-3. Restart the service with its existing configuration, arguments and data directory. The project upgrade notice calls for reusing the existing chain data.
-4. Check your local RPC with `web3_clientVersion`. The result should begin with `Geth/v1.1.0-7ffb2039`. Confirm the chain ID and check that the node follows new mainnet blocks at the same heights and hashes as an independent mainnet node.
+3. Restart with the same configuration, arguments and data directory. Prelude reuses the existing chain data.
+4. [Check the local RPC](#confirm-the-network). The `web3_clientVersion` result should begin with `Geth/v1.1.2-c7127f92`. Confirm chain ID `6714`, verify the node has caught up and compare recent block hashes at the same heights with an independent mainnet node.
+5. **Validators** should also confirm that their node resumes producing blocks when scheduled and participating in consensus votes.
 
-This update applies to validators, RPC servers and other self-hosted mainnet nodes. Wallet users do not need to migrate assets or change network settings. Previous builds are available in the [release history](https://github.com/anubis-chain/geth/releases).
+Prelude updates consensus. Existing contracts and dApps require no changes or redeployment. Gas fees remain payable in DAI, and the per-transaction gas limit remains 16,777,216. Wallet users do not need to take any action.
+
+Previous builds are available in the [release history](https://github.com/anubis-chain/geth/releases).
 
 ## Network
 

@@ -1,21 +1,21 @@
 # Source provenance
 
-The Anubis Chain project team supplied `geth_linux` and confirmed it as the official v1.1.0 mainnet executable. The [v1.1.0 release](https://github.com/anubis-chain/geth/releases/tag/v1.1.0) distributes those bytes as `geth`.
+The [v1.1.2 release](https://github.com/anubis-chain/geth/releases/tag/v1.1.2) distributes the Linux x86-64 executable from the Prelude mainnet upgrade as `geth`. Its SHA-256 matches the digest published for `geth_linux` in the upgrade announcement.
 
 | Artifact | Value |
 | --- | --- |
 | Platform | Linux x86-64, statically linked ELF |
-| Size | 112,216,520 bytes |
-| SHA-256 | `1bd99170db948cbaa5578397c5c3f09feaacdffc4fd1ef248f49787f12c4d801` |
+| Size | 112,235,016 bytes |
+| SHA-256 | `32c3035ea0eeb5a2cf3c0e17421098112c45aef586a007afb67652b45df190e0` |
 
 The executable contains the following Go build information.
 
 ```text
 Command:  github.com/ethereum/go-ethereum/cmd/geth
 Module:   github.com/ethereum/go-ethereum
-Version:  v1.1.0+dirty
-Revision: 7ffb2039c8395a2e4c3e2d16a4f16e3b02204f28
-Time:     2026-12-10T10:00:29Z
+Version:  v1.1.2+dirty
+Revision: c7127f929537a5a2e02ab973a247fd46f430a1f9
+Time:     2026-12-12T16:11:42Z
 Modified: true
 Go:       go1.25.14
 Target:   linux/amd64
