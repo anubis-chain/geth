@@ -54,6 +54,10 @@ jobs:
       - name: Check the built-in mainnet upgrade schedule
         run: |
           env -i PATH="$PATH" HOME="$RUNNER_TEMP" timeout 30s ./geth dumpgenesis --mainnet > "$RUNNER_TEMP/geth-genesis.json"
-          jq '.config | {chainId, osakaTime, mendelTime}' "$RUNNER_TEMP/geth-genesis.json"
-          # Osaka and Mendel are scheduled for 2026-12-12 01:00 UTC.
-          jq -e '.config | .chainId == 6714 and .osakaTime == 1797037200 and .mendelTime == 1797037200' "$RUNNER_TEMP/geth-genesis.json"
+          jq '.config | {chainId, osakaTime, mendelTime, preludeTime}' "$RUNNER_TEMP/geth-genesis.json"
+          # Osaka and Mendel: 2026-12-12 01:00 UTC. Prelude: 2026-12-14 22:00 UTC.
+          jq -e '.config |
+            .chainId == 6714 and
+            .osakaTime == 1797037200 and
+            .mendelTime == 1797037200 and
+            .preludeTime == 1797285600' "$RUNNER_TEMP/geth-genesis.json"
